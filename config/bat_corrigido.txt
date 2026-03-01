@@ -1,0 +1,30 @@
+@echo off
+setlocal enabledelayedexpansion
+
+echo ============================================
+echo Python 3.13.5
+echo Pasta do projeto: C:\Projetos\RoboMiniDolar
+echo CLEAN:   DOLPRO_clean.py
+echo EXEC:    superdom_exec.py
+echo PIVOS:   core\robo_pivos_main.py
+echo FOLLOW:  simulador_follow_from_clean.py
+echo REPORT:  bt_30d_report.py
+echo CONTEXT: context_engine.py
+echo ROUTER:  bt_context_router.py
+echo PYTHONPATH: C:\Projetos\RoboMiniDolar;
+echo ============================================
+
+:: Configura Python e PYTHONPATH
+set PYTHONPATH=C:\Projetos\RoboMiniDolar;
+set PY=C:\Users\marci\AppData\Local\Programs\Python\Python313\python.exe
+
+:: Inicia scripts
+start /MIN "" %PY% DOLPRO_clean.py
+start /MIN "" %PY% context_engine.py
+start /MIN /HIGH "" %PY% superdom_exec.py
+start "" %PY% -m core.robo_pivos_main
+start "" %PY% simulador_follow_from_clean.py
+start /MIN "" %PY% bt_context_router.py
+
+:: Gera relatório de 30 dias em paralelo
+start /MIN "" %PY% bt_30d_report.py

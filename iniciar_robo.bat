@@ -22,9 +22,10 @@ set "PYTHONIOENCODING=utf-8"
 set "PYFLAGS=-X utf8 -u"
 
 rem ============================================================
-rem Paths principais
+rem Paths principais (use past directory so script can be moved)
 rem ============================================================
-set "ROOT=C:\Projetos\RoboMiniDolar"
+rem %~dp0 é a pasta onde este .bat reside, com \ no fim
+set "ROOT=%~dp0"
 set "PY=C:\Users\marci\AppData\Local\Programs\Python\Python313\python.exe"
 
 rem ============================================================

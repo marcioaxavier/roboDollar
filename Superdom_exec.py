@@ -21,10 +21,9 @@ except Exception:
     gw = None
 
 BASE_DIR   = os.path.dirname(__file__)
-LOGS_DIR   = os.path.join(BASE_DIR, "logs")
+from config import LOGS_DIR, QUEUE_FILE, EXEC_STATE_FILE
 CONFIG_DIR = os.path.join(BASE_DIR, "config")
 COORDS_FILE = os.path.join(CONFIG_DIR, "coordenadas.json")
-QUEUE_FILE = os.path.join(LOGS_DIR, "exec_queue.csv")
 
 ACTIONS = {"BUY": "f1", "SELL": "f4", "FLATTEN": "f9", "FOCUS": None}
 ACTIONS_TO_KEY = {"BUY": "F1", "SELL": "F4", "FLATTEN": "F9"}
@@ -38,7 +37,7 @@ POST_FOCUS_SLEEP = 0.03
 _current_pos = None  # "LONG", "SHORT" ou None
 _FOCUS_POINT = None  # (x,y) do superdom_focus_point (se existir)
 
-EXEC_STATE_FILE = os.path.join(LOGS_DIR, "exec_state.json")
+# EXEC_STATE_FILE imported from config
 
 NEEDED_COLS = ["timestamp","action","setup","motivo","prob","ev","status"]
 ALIASES = {
