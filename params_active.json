@@ -1,0 +1,74 @@
+{
+  "RR_min": 3.0,
+  "Delta_min": 450.0,
+  "Vol_min": 60,
+  "TP": 4,
+  "stop_tks": 6,
+
+  "tod": {
+    "abertura": { "RR_min": 2.5, "Delta_min": 450, "Vol_min": 60, "TP": 4 },
+    "manha":    { "RR_min": 2.5, "Delta_min": 250, "Vol_min": 60, "TP": 4 },
+    "almoco":   { "RR_min": 2.5, "Delta_min": 250, "Vol_min": 60, "TP": 4 },
+    "tarde":    { "RR_min": 2.5, "Delta_min": 250, "Vol_min": 60, "TP": 4 }
+  },
+
+  "noise": {
+    "NOISE_MAX_FLIPS": 4,
+    "NOISE_MAX_RANGE": 2,
+    "STALE_TICKS": 10
+  },
+
+  "epsilon": {
+    "EPSILON_START": 0.15,
+    "EPSILON_END": 0.03
+  },
+
+  "meta": {
+    "source": "DOLPRO_09_01_2026.csv",
+    "ref_day": "2026-01-09",
+    "generated_at": "2026-01-12T09:19:35.068972"
+  },
+
+  "tp": 12.0,
+  "sl": 4.5,
+  "cooldown_sec": 60,
+
+  "midday_filter": false,
+  "midday_start": "11:30",
+  "midday_end": "13:30",
+  "midday_mult_d30": 1.0,
+  "midday_mult_vol": 1.05,
+  "midday_mult_slope": 1.05,
+
+  "breakout": {
+    "thr_d30": 300.0,
+    "thr_slope60": 1.0,
+    "thr_vol5m": 200000.0,
+    "thr_v5m": 200000.0
+  },
+
+  "dominant": {
+    "dominant": "NEUTRAL",
+    "dom_score": 1.0,
+    "min_dom_score_breakout": 0.4,
+    "dom_hyst": 0.1
+  },
+
+  "trend_bias": true,
+  "trend_slope_thr": 0.12,
+  "trend_dom_thr": 0.4,
+
+  "counter_mult_d30": 1.15,
+  "counter_mult_vol": 1.1,
+  "counter_mult_slope": 1.1,
+  "counter_dom_extra": 0.15,
+
+  "zone_guard": true,
+  "zone_step_pts": 5.0,
+  "zone_max_hits": 3,
+  "zone_window_min": 45,
+
+  "stop_streak_guard": true,
+  "stop_streak_max": 3,
+  "streak_block_min": 20
+}
