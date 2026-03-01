@@ -20,27 +20,21 @@ import pandas as pd
 import numpy as np
 
 # ===================== Paths / Ambiente =====================
-try:
-    PASTA
-except NameError:
-    PASTA = r"C:\Projetos\RoboMiniDolar"
+# import shared configuration with path constants
+from config import PASTA, LOGS_DIR, REPORTS, PARAMS_FILE, QUEUE_FILE
+from config import TAIL_BYTES_PRIMARY, TAIL_BYTES_FALLBACK, MIN_TAIL_SPAN_SEC
 
-# Tail reader: precisamos de janela suficiente p/ v5m(300s) + slope(60s) + margem
-TAIL_BYTES_PRIMARY = 5_242_880
-TAIL_BYTES_FALLBACK = 20_971_520
-MIN_TAIL_SPAN_SEC = 420
+# alias used by legacy code
+LOGS = LOGS_DIR
+
+# ensure directories exist (config may not create them)
+os.makedirs(LOGS_DIR, exist_ok=True)
+os.makedirs(REPORTS, exist_ok=True)
 
 FORCE_TAIL_ONLY = True          # <<< LIVE: não alterna para read_csv()
 TAIL_RETRIES = 8                # <<< aumenta tolerância a lock/latência
 
 
-LOGS        = os.path.join(PASTA, "logs")
-REPORTS     = os.path.join(PASTA, "reports")
-PARAMS_FILE = os.path.join(PASTA, "params_active.json")
-QUEUE_FILE  = os.path.join(LOGS, "exec_queue.csv")
-
-os.makedirs(LOGS, exist_ok=True)
-os.makedirs(REPORTS, exist_ok=True)
 
 # ===================== Config Geral =====================
 TICK_SIZE = 0.5
@@ -104,7 +98,7 @@ def _enqueue(action: str, setup: str, motivo: str, prob: float = 1.0, ev: str = 
 
 # ===================== Diagnóstico: motivos de NÃO entrada =====================
 # Loga motivo com throttling para não afetar performance (padrão: 3s por motivo).
-NO_ENTRY_LOG = os.path.join(LOGS, "no_entry_log.csv")
+NO_ENTRY_LOG = os.path.join(LOGS_DIR, "no_entry_log.csv")
 _last_no_entry = {"reason": None, "t": 0.0}
 
 def _log_no_entry(reason: str, *, ts=None, px=None, d30=None, v5m=None, slope60=None,
@@ -141,15 +135,22 @@ def _log_no_entry(reason: str, *, ts=None, px=None, d30=None, v5m=None, slope60=
 
 # ===================== Leitura do CLEAN =====================
 def _arquivo_clean() -> Optional[str]:
+    """Return most recent clean or raw file, searching in base and ativos."""
+    # check primary clean location
     p1 = os.path.join(PASTA, "DOLPRO_clean.csv")
     if os.path.exists(p1):
         return p1
+    # look in historico
     cands = sorted(glob.glob(os.path.join(PASTA, "historico", "DOLPRO_clean_*.csv")))
     if cands:
         return cands[-1]
-    cands2 = sorted(glob.glob(os.path.join(PASTA, "DOLPRO_*.csv")))
-    if cands2:
-        return cands2[-1]
+    # look for raw files first in PASTA then in ativos
+    for base_dir in (PASTA, getattr(__import__('config'), 'ATIVOS_DIR', None)):
+        if not base_dir:
+            continue
+        cands2 = sorted(glob.glob(os.path.join(base_dir, "DOLPRO_*.csv")))
+        if cands2:
+            return cands2[-1]
     return None
 
 # ===== Header cache do DOLPRO_clean (para tail sem header) =====

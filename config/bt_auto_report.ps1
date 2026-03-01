@@ -1,0 +1,5 @@
+$ErrorActionPreference='SilentlyContinue'
+param([int]$HH=17, [int]$MM=10)
+function Is-RoboRunning { $procs = Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'"; if(-not $procs){ return $false } foreach($p in $procs){ $cmd = $p.CommandLine; if($cmd -match 'DOLPRO_clean\.py' -or $cmd -match 'superdom(_exec)?\.py' -or $cmd -match 'ROBO_pivos_multi\.py' -or $cmd -match 'simulador_follow_from_clean\.py' -or $cmd -match 'context_engine\.py' -or $cmd -match 'bt_context_router\.py'){ return $true } } return $false }
+$py = "C:\Users\marci\AppData\Local\Programs\Python\Python313\python.exe"; $report = "bt_30d_report.py"
+while($true){ if(-not (Is-RoboRunning)){ Start-Sleep -Seconds 60; continue } $now = Get-Date; $runAt = Get-Date -Hour $HH -Minute $MM -Second 00; if($now -gt $runAt){ $runAt = $runAt.AddDays(1) } $wait = [int]($runAt - $now).TotalSeconds; Start-Sleep -Seconds $wait; if(Is-RoboRunning){ Start-Process -WindowStyle Minimized -FilePath $py -ArgumentList '-X','utf8','-u',$report } Start-Sleep -Seconds 30 }

@@ -35,11 +35,8 @@ import pandas as pd
 # Config (ajuste se quiser)
 # =========================
 
-PASTA_ROOT = os.path.abspath(os.path.dirname(__file__))  # C:\Projetos\RoboMiniDolar
-PASTA_HIST = os.path.join(PASTA_ROOT, "historico")
-OUT_CLEAN = os.path.join(PASTA_ROOT, "DOLPRO_clean.csv")
-
-STATE_FILE = os.path.join(PASTA_ROOT, "dolpro_clean_state.json")
+# centralize path settings in a shared config module
+from config import PASTA_ROOT, PASTA_HIST, OUT_CLEAN, STATE_FILE
 
 POLL_SEC = 1.0
 OUT_MAX_ROWS = 300_000          # poda do clean (mantém só o mais recente)
@@ -76,11 +73,20 @@ def _date_from_filename(path: str) -> Optional[date]:
         return None
 
 def _find_latest_raw(root: str) -> Optional[str]:
-    """Procura o bruto na pasta ROOT (não no histórico)."""
-    pats = [
-        os.path.join(root, "DOLPRO_??_??_????.csv"),
-        os.path.join(root, "DOLPRO_??_??_????_*.csv"),
-    ]
+    """Procura o bruto na pasta ROOT (e ativos) ignorando histórico."""
+    dirs = [root]
+    try:
+        from config import ATIVOS_DIR
+        if ATIVOS_DIR and ATIVOS_DIR not in dirs:
+            dirs.append(ATIVOS_DIR)
+    except Exception:
+        pass
+    pats = []
+    for d in dirs:
+        pats.extend([
+            os.path.join(d, "DOLPRO_??_??_????.csv"),
+            os.path.join(d, "DOLPRO_??_??_????_*.csv"),
+        ])
     files: List[str] = []
     for pat in pats:
         files.extend(glob.glob(pat))

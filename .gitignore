@@ -1,0 +1,28 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data and generated files
+ativos/
+historico/
+DOLPRO_clean.csv
+
+# Logs, reports and runtime state
+logs/
+reports/
+config/coordenadas.json
+
+# Virtual envs
+.env
+venv/
+env/
+
+# Editor / OS
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Temp files
+*.tmp
